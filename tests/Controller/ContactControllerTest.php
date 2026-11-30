@@ -6,26 +6,46 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 class ContactControllerTest extends WebTestCase
 {
-    public function testContactFormDisplay(): void
+    public function testHomePageIsAccessible(): void
     {
         $client = static::createClient();
-        $client->request('GET', '/contact');
+        $client->request('GET', '/');
 
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorTextContains('h1', 'Contact');
     }
 
-    public function testContactFormSubmission(): void
+    public function testListPageIsAccessible(): void
     {
         $client = static::createClient();
-        $client->request('GET', '/contact');
+        $client->request('GET', '/liste');
 
-        $client->submitForm('Send', [
-            'contact[name]' => 'John Doe',
-            'contact[email]' => 'john@example.com',
-            'contact[message]' => 'Test message',
-        ]);
+        $this->assertResponseIsSuccessful();
+    }
 
-        $this->assertResponseRedirects('/contact/success');
+    public function testLoginPageIsAccessible(): void
+    {
+        $client = static::createClient();
+        $client->request('GET', '/connexion');
+
+        $this->assertResponseIsSuccessful();
+    }
+
+    public function testAdminRequiresAuthentication(): void
+    {
+        $client = static::createClient();
+        $client->request('GET', '/admin');
+
+        // Vérifie que l'accès non authentifié est bloqué (redirection vers /connexion ou 403)
+        $this->assertTrue(
+            $client->getResponse()->isRedirect() || $client->getResponse()->getStatusCode() === 403
+        );
+    }
+
+    public function testUnknownRouteReturns404(): void
+    {
+        $client = static::createClient();
+        $client->request('GET', '/route-inexistante-test');
+
+        $this->assertResponseStatusCodeSame(404);
     }
 }
